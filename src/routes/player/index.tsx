@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/solid-router";
 import AlertTriangleIcon from "lucide-solid/icons/triangle-exclamation-point";
 import { createSignal, For } from "solid-js";
 
+import { Select, SelectOption } from "~/components/Select";
+
 export const Route = createFileRoute("/player/")({
   loader: async ({ context }) => {
     const sdk = context.sdk;
@@ -22,17 +24,19 @@ function PlaylistSelector() {
           <AlertTriangleIcon /> Please check that your queue is empty on another device before
           starting.
         </div>
-        <select
+        <Select
           id="playlist-select"
           value={selectedId()}
           onChange={(e) => setSelectedId(e.currentTarget.value)}
-          class="h-12 w-full rounded-lg bg-gray-400 px-4 py-3 text-lg text-white"
+          class="w-full"
         >
-          <option value="" disabled>
+          <SelectOption value="" disabled>
             Please select a playlist to shuffle...
-          </option>
-          <For each={playlists()?.items}>{(pl) => <option value={pl.id}>{pl.name}</option>}</For>
-        </select>
+          </SelectOption>
+          <For each={playlists()?.items}>
+            {(pl) => <SelectOption value={pl.id}>{pl.name}</SelectOption>}
+          </For>
+        </Select>
         <Link
           to="/player/$playlistId"
           params={{ playlistId: selectedId() }}
