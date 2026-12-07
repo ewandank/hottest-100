@@ -1,13 +1,13 @@
 import { createMemo, For, type Component } from "solid-js";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/Card";
+import { usePlayerContext } from "~/context/context";
 
-import type { StatsComponentProps } from "./types";
-
-export const SongsByYear: Component<StatsComponentProps> = (props) => {
+export const SongsByYear: Component = () => {
+  const playerState = usePlayerContext();
   const years = createMemo(() => {
     const internalCounts: Record<string, number> = {};
-    for (const track of props.tracks?.slice(props.currentIndex()) ?? []) {
+    for (const track of playerState.currentTracks() ?? []) {
       const year = track.track.album.release_date.slice(0, 4);
       internalCounts[year] = (internalCounts[year] || 0) + 1;
     }

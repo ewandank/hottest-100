@@ -1,11 +1,10 @@
 import { createMemo, type Component } from "solid-js";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/Card";
+import { usePlayerContext } from "~/context/context";
 import type { ActualPlaylistedTrack } from "~/types/spotify";
 
-import type { StatsComponentProps } from "./types";
-
-type ExtremeSongProps = StatsComponentProps & {
+type ExtremeSongProps = {
   order: "asc" | "desc";
   title: string;
   sortFn: (a: ActualPlaylistedTrack, b: ActualPlaylistedTrack) => number;
@@ -13,8 +12,9 @@ type ExtremeSongProps = StatsComponentProps & {
 };
 
 export const ExtremeSong: Component<ExtremeSongProps> = (props) => {
+  const playerState = usePlayerContext();
   const song = createMemo(() => {
-    const tracks = props.tracks?.slice(props.currentIndex()) ?? [];
+    const tracks = playerState.currentTracks() ?? [];
 
     return tracks.toSorted((a, b) =>
       props.order === "asc" ? props.sortFn(a, b) : props.sortFn(b, a),

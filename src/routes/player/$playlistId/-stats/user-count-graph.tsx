@@ -6,27 +6,27 @@ import { createQueries } from "@tanstack/solid-query";
 import { createMemo, Show, type Component } from "solid-js";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/Card";
+import { usePlayerContext } from "~/context/context";
 import { userDisplayNameQueryOptions } from "~/query/spotify-display-name";
 import { createSpotifyApi } from "~/routes/player/-create-spotify";
 
-import type { StatsComponentProps } from "./types";
-
-export const UserCountGraph: Component<StatsComponentProps> = (props) => {
+export const UserCountGraph: Component = () => {
   return (
     <Card class="col-span-4">
       <CardHeader>
         <CardTitle>Who got the most songs in?</CardTitle>
       </CardHeader>
       <CardContent>
-        <CountBarChart tracks={props.tracks} currentIndex={props.currentIndex} />
+        <CountBarChart />
       </CardContent>
     </Card>
   );
 };
 
-const CountBarChart: Component<StatsComponentProps> = (props) => {
+const CountBarChart: Component = () => {
+  const playerState = usePlayerContext();
   const allPeople = createMemo(() => {
-    const tracks = props.tracks ?? [];
+    const tracks = playerState.tracks() ?? [];
     const ids = new Set<string>();
 
     for (const track of tracks) {
@@ -41,8 +41,7 @@ const CountBarChart: Component<StatsComponentProps> = (props) => {
   });
 
   const counts = createMemo(() => {
-    const currentIndex = props.currentIndex() ?? 0;
-    const tracks = props.tracks?.slice(currentIndex) ?? [];
+    const tracks = playerState.currentTracks() ?? [];
     const countByPerson = new Map<string, number>();
 
     for (const track of tracks) {
@@ -61,7 +60,7 @@ const CountBarChart: Component<StatsComponentProps> = (props) => {
   });
 
   const maxYCount = createMemo(() => {
-    const tracks = props.tracks ?? [];
+    const tracks = playerState.tracks() ?? [];
     const countByPerson = new Map<string, number>();
 
     for (const track of tracks) {
@@ -89,7 +88,7 @@ const CountBarChart: Component<StatsComponentProps> = (props) => {
 
   const chartRows = createMemo(() => {
     if (
-      !props.tracks ||
+      !playerState.tracks() ||
       allPeople().length === 0 ||
       !displayNames.every((query) => query.isSuccess)
     ) {
@@ -155,7 +154,7 @@ const CountBarChart: Component<StatsComponentProps> = (props) => {
 
   return (
     <div class="h-90">
-      <Show when={displayNames.every((q) => q.isSuccess) && props.tracks !== undefined}>
+      <Show when={displayNames.every((q) => q.isSuccess) && playerState.tracks() !== undefined}>
         <Chart
           definition={chartDefinition()}
           ariaLabel="Who got the most songs in?"
