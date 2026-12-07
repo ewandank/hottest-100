@@ -163,7 +163,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  '@spotify/web-api-ts-sdk': c97442e855e5306d7958c3cd09d3b790a72ad3cb1ab665dfd39bdb55b9548f79
+  '@spotify/web-api-ts-sdk': a422dc6ae9f38974743a4c3d455188f42617b947c9af5aafc2e4e696b72ec6a9
 
 importers:
 
@@ -171,7 +171,7 @@ importers:
     dependencies:
       '@spotify/web-api-ts-sdk':
         specifier: ^1.2.0
-        version: 1.2.0(patch_hash=c97442e855e5306d7958c3cd09d3b790a72ad3cb1ab665dfd39bdb55b9548f79)
+        version: 1.2.0(patch_hash=a422dc6ae9f38974743a4c3d455188f42617b947c9af5aafc2e4e696b72ec6a9)
       '@tanstack/charts':
         specifier: 1.4.0
         version: 1.4.0(solid-js@1.9.18)
@@ -2690,7 +2690,7 @@ snapshots:
     dependencies:
       solid-js: 1.9.18
 
-  '@spotify/web-api-ts-sdk@1.2.0(patch_hash=c97442e855e5306d7958c3cd09d3b790a72ad3cb1ab665dfd39bdb55b9548f79)': {}
+  '@spotify/web-api-ts-sdk@1.2.0(patch_hash=a422dc6ae9f38974743a4c3d455188f42617b947c9af5aafc2e4e696b72ec6a9)': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:
