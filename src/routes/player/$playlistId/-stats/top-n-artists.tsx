@@ -1,15 +1,15 @@
 import { For, type Component, createMemo } from "solid-js";
 
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "~/components/Card";
+import { usePlayerContext } from "~/context/context";
 
-import type { StatsComponentProps } from "./types";
-
-export const TopNArtists: Component<StatsComponentProps> = (props) => {
+export const TopNArtists: Component = () => {
+  const playerState = usePlayerContext();
   const TOP_N = 5; // Number of top entries to display
 
   const sortedCounts = createMemo(() => {
     // TODO deslopify
-    const tracks = props.tracks?.slice(props.currentIndex()) ?? [];
+    const tracks = playerState.currentTracks() ?? [];
 
     const counts: Record<string, number> = {};
     for (const { name } of tracks.flatMap((track) => track.track.artists)) {

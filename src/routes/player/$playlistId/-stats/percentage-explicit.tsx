@@ -1,25 +1,21 @@
 import { createMemo, type Component } from "solid-js";
 
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "~/components/Card";
+import { usePlayerContext } from "~/context/context";
 
-import type { StatsComponentProps } from "./types";
-
-export const PercentageExplicit: Component<StatsComponentProps> = (props) => {
+export const PercentageExplicit: Component = () => {
+  const playerState = usePlayerContext();
   const percentage = createMemo(() => {
-    const tracks = props.tracks;
+    const tracks = playerState.currentTracks();
     if (!tracks || tracks.length === 0) {
-      return undefined;
-    }
-    const currentTracks = tracks.slice(props.currentIndex());
-    if (currentTracks.length === 0) {
       return undefined;
     }
 
     let numExplicit = 0;
-    for (const track of currentTracks) {
+    for (const track of tracks) {
       numExplicit += +track.track.explicit;
     }
-    return (numExplicit / currentTracks.length) * 100;
+    return (numExplicit / tracks.length) * 100;
   });
 
   return (
