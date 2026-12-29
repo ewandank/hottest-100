@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import CircleExclamationPointAlertIcon from "lucide-solid/icons/circle-exclamation-point";
 
-import { Card, CardContent, CardHeader, CardTitle } from "../components/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/Card";
 
 export const Route = createFileRoute("/unsupported")({
   component: RouteComponent,
