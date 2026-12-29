@@ -7,7 +7,7 @@ import { PlaybackButton } from "~/routes/player/$playlistId/-toolbar/-playback-b
 import { ResetProgressButton } from "~/routes/player/$playlistId/-toolbar/-reset-progress-button";
 import { SpoilerButton } from "~/routes/player/$playlistId/-toolbar/-spoiler-button";
 
-export const Toolbar: Component = () => (
+export const Toolbar: Component<{ onExit: () => void }> = (props) => (
   <div class="flex w-full flex-row items-center">
     <div class="flex justify-start">
       <ListToggle />
@@ -16,7 +16,7 @@ export const Toolbar: Component = () => (
       <PlaybackButton />
     </div>
     <div class="flex justify-end gap-2">
-      <ResetProgressButton />
+      <ResetProgressButton onExit={props.onExit} />
       <ExportButton />
       <LogoutButton />
       {import.meta.env.DEV && <SpoilerButton />}

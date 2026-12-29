@@ -25,6 +25,7 @@ import { playNumber } from "~/utils";
 
 type PersistedPlayerState = {
   version: 1;
+  playlistId?: string;
   tracks?: ActualPlaylistedTrack[] | undefined;
   iterator?: number | undefined;
   countdownPending?: boolean | undefined;
@@ -53,10 +54,11 @@ export const PlayerStateProvider: Component<{
   playlistId: string;
   children: JSX.Element;
 }> = (props) => {
-  const storageKey = `hottest-100:player:${props.playlistId}`;
+  const storageKey = "hottest-100:player";
   const [persisted, setPersisted] = makePersisted(
     createStore<PersistedPlayerState>({
       version: 1,
+      playlistId: props.playlistId,
       tracks: undefined,
       iterator: undefined,
       countdownPending: false,
@@ -74,7 +76,8 @@ export const PlayerStateProvider: Component<{
   const iterator: Accessor<number | undefined> = () => persisted.iterator;
   const countdownPending: Accessor<boolean> = () => persisted.countdownPending ?? false;
   const countdownComplete: Accessor<boolean> = () => iterator() === 0;
-  let needsInitialTrackCheck = iterator() !== undefined && iterator()! > 0;
+  let needsInitialTrackCheck =
+    persisted.playlistId === props.playlistId && iterator() !== undefined && iterator()! > 0;
   const delayedIterator = createDelayedSignal(iterator, 30_000);
 
   const currentIndex = createMemo(() => {
@@ -167,6 +170,15 @@ export const PlayerStateProvider: Component<{
 
     await toggleSpotifyPlayback();
   };
+
+  createEffect(() => {
+    if (persisted.playlistId !== props.playlistId) {
+      setPersisted("playlistId", props.playlistId);
+      setPersisted("tracks", undefined);
+      setPersisted("iterator", undefined);
+      setPersisted("countdownPending", false);
+    }
+  });
 
   createEffect(() => {
     const fetchedTracks = tracksQuery.data;
