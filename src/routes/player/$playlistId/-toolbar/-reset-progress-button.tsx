@@ -1,5 +1,5 @@
-import type { Component } from "solid-js";
 import TrashIcon from "lucide-solid/icons/trash";
+import type { Component } from "solid-js";
 
 import { usePlayerContext } from "~/context/context";
 
