@@ -9,10 +9,10 @@ const ListViewButton = () => {
 
   return (
     <button
-      class={`px-4 py-2 first:rounded-l-md focus:outline-none ${selected() ? "bg-slate-600" : "bg-white"}`}
+      class={`px-4 py-2 first:rounded-l-md focus:outline-none ${selected() ? "bg-accent" : "bg-background"}`}
       onClick={() => playerView.setCompact(false)}
     >
-      <List class={selected() ? "text-white" : "text-gray-600"} />
+      <List class={selected() ? "text-accent-foreground" : "text-muted-foreground"} />
     </button>
   );
 };
@@ -23,16 +23,16 @@ const CompactListViewButton = () => {
 
   return (
     <button
-      class={`px-4 py-2 focus:outline-none ${selected() ? "bg-slate-600" : "bg-white"}`}
+      class={`px-4 py-2 focus:outline-none ${selected() ? "bg-accent" : "bg-background"}`}
       onClick={() => playerView.setCompact(true)}
     >
-      <GalleryVertical class={selected() ? "text-white" : "text-gray-600"} />
+      <GalleryVertical class={selected() ? "text-accent-foreground" : "text-muted-foreground"} />
     </button>
   );
 };
 
 export const ListToggle = () => (
-  <div class="flex flex-row divide-gray-600 overflow-hidden rounded-md border border-gray-600 bg-white">
+  <div class="flex flex-row divide-border overflow-hidden rounded-md border border-border bg-background">
     <ListViewButton />
     <CompactListViewButton />
   </div>

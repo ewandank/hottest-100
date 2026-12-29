@@ -19,7 +19,7 @@ function PlaylistSelector() {
   return (
     <div class="flex flex-1 flex-col items-center justify-center">
       <div class="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4">
-        <div class="flex gap-2 rounded-lg bg-amber-200 p-3 text-amber-700">
+        <div class="flex gap-2 rounded-lg bg-warning p-3 text-warning-foreground">
           {/* I can't really make this actually check since you need to be playing to see the queue. */}
           <AlertTriangleIcon /> Please check that your queue is empty on another device before
           starting.
@@ -42,7 +42,7 @@ function PlaylistSelector() {
           params={{ playlistId: selectedId() }}
           disabled={!selectedId()}
           // classList doesn't work here for some reason...
-          class={`flex h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-center text-lg text-white ${selectedId() ? "bg-gray-400" : "cursor-disabled bg-gray-200"}`}
+          class={`flex h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-center text-lg ${selectedId() ? "bg-accent text-accent-foreground" : "cursor-disabled bg-muted text-muted-foreground"}`}
         >
           Start the countdown
         </Link>
