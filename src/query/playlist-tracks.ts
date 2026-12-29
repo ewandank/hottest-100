@@ -1,7 +1,7 @@
 import { queryOptions, skipToken } from "@tanstack/solid-query";
 
 import { createSpotifyApi } from "~/routes/player/-create-spotify";
-import type { ActualPlaylistedTrack } from "~/types/spotify";
+import type { ActualPlaylistedTrack } from "~/spotify/types";
 import { weightedShuffle } from "~/weighted-shuffle";
 
 const fetchPlaylistTracks = async (

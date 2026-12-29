@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 
-import type { ActualPlaylistedTrack } from "./types/spotify";
-import { weightedShuffle } from "./weighted-shuffle";
+import type { ActualPlaylistedTrack } from "~/spotify/types";
+import { weightedShuffle } from "~/weighted-shuffle";
 
 const track = (uri: string, isrc: string, userId = "test-user"): ActualPlaylistedTrack => ({
   added_by: [

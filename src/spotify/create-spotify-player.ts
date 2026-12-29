@@ -5,6 +5,7 @@ import { createSpotifyApi } from "~/routes/player/-create-spotify";
 export const createSpotifyPlayer = (
   sdk: ReturnType<typeof createSpotifyApi>,
   setPaused: Setter<boolean>,
+  setReady: Setter<boolean>,
   onTrackEnded: () => Promise<void>,
 ) => {
   let spotifyPlayer: Spotify.Player | undefined;
@@ -27,11 +28,14 @@ export const createSpotifyPlayer = (
       try {
         await sdk.player.setRepeatMode("off", device_id);
       } catch (error) {
-        if (error instanceof SyntaxError) {
-          return;
+        if (!(error instanceof SyntaxError)) {
+          throw error;
         }
-        throw error;
       }
+      setReady(true);
+    });
+    internalPlayer.addListener("not_ready", () => {
+      setReady(false);
     });
     internalPlayer.addListener("player_state_changed", async (state) => {
       setPaused(state?.paused ?? false);
@@ -59,6 +63,18 @@ export const createSpotifyPlayer = (
   });
 
   return {
+    pausePlayback: async () => {
+      await spotifyPlayer?.pause();
+    },
+    ensureCurrentTrack: async (trackUri: string) => {
+      const state = await spotifyPlayer?.getCurrentState();
+      if (state?.track_window.current_track.uri === trackUri) {
+        return true;
+      }
+
+      await sdk.player.startResumePlayback("", undefined, [trackUri]);
+      return false;
+    },
     togglePlayback: async () => {
       await spotifyPlayer?.togglePlay();
     },

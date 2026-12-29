@@ -1,4 +1,4 @@
-import type { ActualPlaylistedTrack } from "./types/spotify";
+import type { ActualPlaylistedTrack } from "~/spotify/types";
 
 type WeightedTrack = {
   item: ActualPlaylistedTrack;

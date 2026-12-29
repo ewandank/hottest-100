@@ -3,7 +3,7 @@ import { Suspense, type Component } from "solid-js";
 
 import { userDisplayNameQueryOptions } from "~/query/spotify-display-name";
 import { createSpotifyApi } from "~/routes/player/-create-spotify";
-import type { ActualPlaylistedTrack } from "~/types/spotify";
+import type { ActualPlaylistedTrack } from "~/spotify/types";
 export const TrackView: Component<{
   track: ActualPlaylistedTrack;
   idx: number;
