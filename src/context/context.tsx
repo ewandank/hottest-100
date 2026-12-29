@@ -74,8 +74,7 @@ export const PlayerStateProvider: Component<{
   const iterator: Accessor<number | undefined> = () => persisted.iterator;
   const countdownPending: Accessor<boolean> = () => persisted.countdownPending ?? false;
   const countdownComplete: Accessor<boolean> = () => iterator() === 0;
-  const initialIterator = iterator();
-  let needsInitialTrackCheck = initialIterator !== undefined && initialIterator > 0;
+  let needsInitialTrackCheck = iterator() !== undefined && iterator()! > 0;
   const delayedIterator = createDelayedSignal(iterator, 30_000);
 
   const currentIndex = createMemo(() => {
