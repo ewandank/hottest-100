@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/solid-router";
 import AlertTriangleIcon from "lucide-solid/icons/triangle-exclamation-point";
 import { createSignal, For } from "solid-js";
 
-import { Select, SelectOption } from "~/components/Select";
+import { Select, SelectOption } from "~/components/select";
 
 export const Route = createFileRoute("/player/")({
   loader: async ({ context }) => {

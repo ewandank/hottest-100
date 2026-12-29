@@ -5,7 +5,7 @@ import { Chart } from "@tanstack/charts/solid";
 import { createQueries } from "@tanstack/solid-query";
 import { createMemo, Show, type Component } from "solid-js";
 
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/card";
 import { usePlayerContext } from "~/context/context";
 import { userDisplayNameQueryOptions } from "~/query/spotify-display-name";
 import { createSpotifyApi } from "~/routes/player/-create-spotify";

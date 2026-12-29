@@ -1,10 +1,17 @@
 /// <reference types="vitest/config" />
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import { defineConfig } from "vite";
+import { defineConfig, type UserConfig } from "vite";
 import solidPlugin from "vite-plugin-solid";
 
-// https://vitejs.dev/config/
+const serverConfig = {
+  // Spotify api no longer allows localhost for some reason.
+  host: "127.0.0.1",
+  // I don't have other ports on the allow list.
+  port: 5173,
+  strictPort: true,
+} satisfies UserConfig["server"] & UserConfig["preview"];
+
 export default defineConfig({
   plugins: [
     tanstackRouter({ target: "solid", autoCodeSplitting: true }),
@@ -14,17 +21,8 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
-  server: {
-    // Spotify api no longer allows localhost for some reason.
-    host: "127.0.0.1",
-    port: 5173,
-    strictPort: true,
-  },
-  preview: {
-    host: "127.0.0.1",
-    port: 5173,
-    strictPort: true,
-  },
+  server: serverConfig,
+  preview: serverConfig,
   test: {
     environment: "node",
   },

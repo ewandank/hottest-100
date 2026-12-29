@@ -1,29 +1,25 @@
 import { makePersisted } from "@solid-primitives/storage";
-import { createQuery, skipToken } from "@tanstack/solid-query";
+import { createQuery } from "@tanstack/solid-query";
 import {
   createContext,
   createEffect,
   createMemo,
   createSignal,
-  onCleanup,
-  onMount,
   useContext,
   type Accessor,
   type Component,
   type JSX,
-  type Setter,
 } from "solid-js";
 import { createStore } from "solid-js/store";
 
+import { createSpotifyPlayer } from "~/context/createSpotifyPlayer";
 import { hottestNumberQueryOptions } from "~/query/hottest-number";
+import { playlistTracksQueryOptions } from "~/query/playlist-tracks";
 import { queryClient } from "~/queryClient";
 import { createSpotifyApi } from "~/routes/player/-create-spotify";
 import { createDelayedSignal } from "~/signals/createDelayedSignal";
 import type { ActualPlaylistedTrack } from "~/types/spotify";
 import { playNumber } from "~/utils";
-import { weightedShuffle } from "~/weighted-shuffle";
-
-type PlayerView = "list" | "compact-list";
 
 type PersistedPlayerState = {
   version: 1;
@@ -37,13 +33,10 @@ type PlayerContextType = {
   iterator: Accessor<number | undefined>;
   countdownPending: Accessor<boolean>;
   showSpoilers: Accessor<boolean>;
-  setShowSpoilers: Setter<boolean>;
-  view: Accessor<PlayerView>;
-  setView: Setter<PlayerView>;
+  toggleSpoilers: () => void;
   paused: Accessor<boolean>;
   countdownDisabled: Accessor<boolean>;
-  listCurrentIndex: Accessor<number | undefined>;
-  statsCurrentIndex: Accessor<number | undefined>;
+  currentIndex: Accessor<number | undefined>;
   currentTracks: Accessor<ActualPlaylistedTrack[] | undefined>;
   startCountdown: () => Promise<void>;
   togglePlayback: () => Promise<void>;
@@ -69,7 +62,7 @@ export const PlayerStateProvider: Component<{
 
   const sdk = createSpotifyApi();
   const [showSpoilers, setShowSpoilers] = createSignal(false);
-  const [view, setView] = createSignal<PlayerView>("list");
+  const toggleSpoilers = () => setShowSpoilers((value) => !value);
   const [paused, setPaused] = createSignal(true);
   const [countdownDisabled, setCountdownDisabled] = createSignal(false);
   const tracks: Accessor<ActualPlaylistedTrack[] | undefined> = () => persisted.tracks;
@@ -77,8 +70,7 @@ export const PlayerStateProvider: Component<{
   const countdownPending: Accessor<boolean> = () => persisted.countdownPending ?? false;
   const delayedIterator = createDelayedSignal(iterator, 30_000);
 
-  const listCurrentIndex = createMemo(() => (showSpoilers() ? 0 : delayedIterator()));
-  const statsCurrentIndex = createMemo(() => {
+  const currentIndex = createMemo(() => {
     if (showSpoilers()) {
       return 0;
     }
@@ -86,50 +78,8 @@ export const PlayerStateProvider: Component<{
     const currentIterator = delayedIterator();
     return currentIterator !== undefined ? currentIterator - 1 : tracks()?.length;
   });
-  const currentTracks = createMemo(() => tracks()?.slice(statsCurrentIndex()));
+  const currentTracks = createMemo(() => tracks()?.slice(currentIndex()));
 
-  const tracksQuery = createQuery(() => ({
-    queryKey: ["shuffledTracks", props.playlistId],
-    enabled: persisted.tracks === undefined,
-    queryFn: sdk
-      ? async () => {
-          const fields =
-            "items(added_by(id),track(name,album(images,release_date),artists(name),uri,duration_ms,explicit,external_ids(isrc))),total";
-          const firstPage = await sdk.playlists.getPlaylistItems(
-            props.playlistId,
-            undefined,
-            fields,
-            undefined,
-            0,
-          );
-          const total = firstPage.total ?? firstPage.items.length;
-          const remainingPages = await Promise.all(
-            Array.from(
-              { length: Math.max(0, Math.ceil((total - firstPage.items.length) / 100)) },
-              (_, index) =>
-                sdk.playlists.getPlaylistItems(
-                  props.playlistId,
-                  undefined,
-                  fields,
-                  undefined,
-                  firstPage.items.length + index * 100,
-                ),
-            ),
-          );
-          return weightedShuffle(
-            [firstPage, ...remainingPages].flatMap(({ items }) =>
-              items.map((item) => ({
-                ...item,
-                added_by: item.added_by ? [item.added_by] : [],
-              })),
-            ),
-            100,
-          );
-        }
-      : skipToken,
-  }));
-
-  let spotifyPlayer: Spotify.Player | undefined;
   let countdownLock = false;
 
   const countdownHandler = async () => {
@@ -174,58 +124,10 @@ export const PlayerStateProvider: Component<{
     }
   };
 
-  const initializePlayer = () => {
-    const internalPlayer = new window.Spotify.Player({
-      name: "Hottest 100 Player",
-      getOAuthToken: async (cb) => {
-        const token = await sdk.getAccessToken();
-        if (token) {
-          cb(token.access_token);
-        }
-      },
-      volume: 1,
-    });
-    spotifyPlayer = internalPlayer;
-    void internalPlayer.connect();
-    internalPlayer.addListener("ready", async ({ device_id }) => {
-      await sdk.player.transferPlayback([device_id]);
-      try {
-        await sdk.player.setRepeatMode("off", device_id);
-      } catch (error) {
-        if (error instanceof SyntaxError) {
-          return;
-        }
-        throw error;
-      }
-    });
-    internalPlayer.addListener("player_state_changed", async (state) => {
-      setPaused(state?.paused ?? false);
-      const ended =
-        state.paused &&
-        state.track_window.previous_tracks.some(
-          (track) => track.uid === state.track_window.current_track.uid,
-        );
-      if (ended) {
-        await countdownHandler();
-      }
-    });
-  };
-
-  const togglePlayback = async () => {
-    await spotifyPlayer?.togglePlay();
-  };
-
-  onMount(() => {
-    if (window.Spotify) {
-      initializePlayer();
-    } else {
-      window.onSpotifyWebPlaybackSDKReady = initializePlayer;
-    }
-  });
-
-  onCleanup(() => {
-    spotifyPlayer?.disconnect();
-  });
+  const tracksQuery = createQuery(() =>
+    playlistTracksQueryOptions(props.playlistId, sdk, persisted.tracks !== undefined),
+  );
+  const { togglePlayback } = createSpotifyPlayer(sdk, setPaused, countdownHandler);
 
   createEffect(() => {
     const fetchedTracks = tracksQuery.data;
@@ -239,13 +141,10 @@ export const PlayerStateProvider: Component<{
     iterator,
     countdownPending,
     showSpoilers,
-    setShowSpoilers,
-    view,
-    setView,
+    toggleSpoilers,
     paused,
     countdownDisabled,
-    listCurrentIndex,
-    statsCurrentIndex,
+    currentIndex,
     currentTracks,
     startCountdown: countdownHandler,
     togglePlayback,

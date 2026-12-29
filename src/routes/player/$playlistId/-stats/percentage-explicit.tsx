@@ -1,6 +1,6 @@
 import { createMemo, type Component } from "solid-js";
 
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "~/components/Card";
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "~/components/card";
 import { usePlayerContext } from "~/context/context";
 
 export const PercentageExplicit: Component = () => {
@@ -13,7 +13,9 @@ export const PercentageExplicit: Component = () => {
 
     let numExplicit = 0;
     for (const track of tracks) {
-      numExplicit += +track.track.explicit;
+      if (track.track.explicit) {
+        numExplicit++;
+      }
     }
     return (numExplicit / tracks.length) * 100;
   });

@@ -1,6 +1,6 @@
 import { createMemo, For, type Component } from "solid-js";
 
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/card";
 import { usePlayerContext } from "~/context/context";
 
 export const SongsByYear: Component = () => {

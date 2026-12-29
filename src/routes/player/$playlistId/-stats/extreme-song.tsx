@@ -1,6 +1,6 @@
 import { createMemo, type Component } from "solid-js";
 
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/card";
 import { usePlayerContext } from "~/context/context";
 import type { ActualPlaylistedTrack } from "~/types/spotify";
 

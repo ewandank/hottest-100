@@ -1,13 +1,13 @@
 import { createMemo, For, type Component } from "solid-js";
 
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/card";
 import { usePlayerContext } from "~/context/context";
 
 export const BackToBack: Component = () => {
   const playerState = usePlayerContext();
   const runs = createMemo(() => {
     const currentTracks = playerState.currentTracks() ?? [];
-    const startIndex = playerState.statsCurrentIndex() || 0;
+    const startIndex = playerState.currentIndex() || 0;
 
     if (currentTracks.length < 2) {
       return [];
