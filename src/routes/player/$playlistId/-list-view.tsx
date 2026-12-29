@@ -19,11 +19,7 @@ export const ListView = () => {
         {(track, index) => (
           // This can't use `currentTracks` otherwise we get the indices wrong.
           <Show when={playerState.currentIndex()! <= index()}>
-            <TrackView
-              track={track}
-              idx={index() + 1}
-              showAlbumArt={playerView.showAlbumArt()}
-            />
+            <TrackView track={track} idx={index() + 1} showAlbumArt={playerView.showAlbumArt()} />
           </Show>
         )}
       </For>
