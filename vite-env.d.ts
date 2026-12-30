@@ -8,7 +8,6 @@ interface ViteTypeOptions {
 
 interface ImportMetaEnv {
   readonly VITE_CLIENT_ID: string;
-  // more env variables...
 }
 
 interface ImportMeta {

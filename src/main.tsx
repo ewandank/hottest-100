@@ -3,7 +3,6 @@ import { RouterProvider, createRouter } from "@tanstack/solid-router";
 import { render } from "solid-js/web";
 
 import "~/styles.css";
-import { GlobalStateProvider } from "~/context/context";
 import { queryClient } from "~/queryClient";
 import { routeTree } from "~/routeTree.gen";
 
@@ -22,11 +21,9 @@ declare module "@tanstack/solid-router" {
 
 function App() {
   return (
-    <GlobalStateProvider>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </GlobalStateProvider>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   );
 }
 

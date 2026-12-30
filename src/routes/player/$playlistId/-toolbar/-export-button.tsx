@@ -4,18 +4,17 @@ import ShareIcon from "lucide-solid/icons/share";
 import { type Component, Show } from "solid-js";
 import { toast } from "solid-sonner";
 
+import { usePlayerContext } from "~/context/context";
 import { createSpotifyApi } from "~/routes/player/-create-spotify";
-import type { ActualPlaylistedTrack } from "~/types/spotify";
 import { getFormattedDate } from "~/utils";
 
-export const ExportButton: Component<{
-  tracks: ActualPlaylistedTrack[] | undefined;
-}> = (props) => {
+export const ExportButton: Component = () => {
   const playlistTitle = `${getFormattedDate()} Hottest 100 Results`;
   const spotify = createSpotifyApi();
+  const playerState = usePlayerContext();
   const createPlaylistMutation = createMutation(() => ({
     mutationFn: async () => {
-      const tracks = props.tracks;
+      const tracks = playerState.tracks();
       if (!tracks || tracks.length === 0) {
         throw new Error("No tracks available to export.");
       }

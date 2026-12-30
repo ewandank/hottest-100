@@ -1,26 +1,166 @@
-import { createContext, useContext, type Component, type JSX } from "solid-js";
+import { makePersisted } from "@solid-primitives/storage";
+import { createQuery } from "@tanstack/solid-query";
+import {
+  createContext,
+  createEffect,
+  createMemo,
+  createSignal,
+  useContext,
+  type Accessor,
+  type Component,
+  type JSX,
+} from "solid-js";
 import { createStore } from "solid-js/store";
 
-type storeState = {
-  iterator: number | undefined;
+import { createSpotifyPlayer } from "~/context/createSpotifyPlayer";
+import { hottestNumberQueryOptions } from "~/query/hottest-number";
+import { playlistTracksQueryOptions } from "~/query/playlist-tracks";
+import { queryClient } from "~/queryClient";
+import { createSpotifyApi } from "~/routes/player/-create-spotify";
+import { createDelayedSignal } from "~/signals/createDelayedSignal";
+import type { ActualPlaylistedTrack } from "~/types/spotify";
+import { playNumber } from "~/utils";
+
+type PersistedPlayerState = {
+  version: 1;
+  tracks?: ActualPlaylistedTrack[] | undefined;
+  iterator?: number | undefined;
+  countdownPending?: boolean | undefined;
 };
-const [store, setStore] = createStore<storeState>({
-  iterator: undefined,
-});
 
-type StoreContextType = [storeState, typeof setStore];
-const GlobalState = createContext<StoreContextType>();
+type PlayerContextType = {
+  tracks: Accessor<ActualPlaylistedTrack[] | undefined>;
+  iterator: Accessor<number | undefined>;
+  countdownPending: Accessor<boolean>;
+  showSpoilers: Accessor<boolean>;
+  toggleSpoilers: () => void;
+  paused: Accessor<boolean>;
+  countdownDisabled: Accessor<boolean>;
+  currentIndex: Accessor<number | undefined>;
+  currentTracks: Accessor<ActualPlaylistedTrack[] | undefined>;
+  startCountdown: () => Promise<void>;
+  togglePlayback: () => Promise<void>;
+  resetProgress: () => void;
+};
 
-export const GlobalStateProvider: Component<{
-  children: JSX.Element | undefined | null;
-}> = (props) => (
-  <GlobalState.Provider value={[store, setStore]}>{props.children}</GlobalState.Provider>
-);
+const PlayerContext = createContext<PlayerContextType>();
 
-export const useGlobalContext = () => {
-  const context = useContext(GlobalState);
+export const PlayerStateProvider: Component<{
+  playlistId: string;
+  children: JSX.Element;
+}> = (props) => {
+  const storageKey = `hottest-100:player:${props.playlistId}`;
+  const [persisted, setPersisted] = makePersisted(
+    createStore<PersistedPlayerState>({
+      version: 1,
+      tracks: undefined,
+      iterator: undefined,
+      countdownPending: false,
+    }),
+    { name: storageKey },
+  );
+
+  const sdk = createSpotifyApi();
+  const [showSpoilers, setShowSpoilers] = createSignal(false);
+  const toggleSpoilers = () => setShowSpoilers((value) => !value);
+  const [paused, setPaused] = createSignal(true);
+  const [countdownDisabled, setCountdownDisabled] = createSignal(false);
+  const tracks: Accessor<ActualPlaylistedTrack[] | undefined> = () => persisted.tracks;
+  const iterator: Accessor<number | undefined> = () => persisted.iterator;
+  const countdownPending: Accessor<boolean> = () => persisted.countdownPending ?? false;
+  const delayedIterator = createDelayedSignal(iterator, 30_000);
+
+  const currentIndex = createMemo(() => {
+    if (showSpoilers()) {
+      return 0;
+    }
+
+    const currentIterator = delayedIterator();
+    return currentIterator !== undefined ? currentIterator - 1 : tracks()?.length;
+  });
+  const currentTracks = createMemo(() => tracks()?.slice(currentIndex()));
+
+  let countdownLock = false;
+
+  const countdownHandler = async () => {
+    const tracksForCountdown = tracks();
+    const currentIterator = iterator();
+    if (
+      countdownLock ||
+      tracksForCountdown === undefined ||
+      (currentIterator !== undefined && currentIterator <= 0)
+    ) {
+      return;
+    }
+
+    const numberToPlay =
+      currentIterator === undefined ? tracksForCountdown.length : currentIterator - 1;
+    countdownLock = true;
+    setPersisted("countdownPending", true);
+    setCountdownDisabled(true);
+    try {
+      const audioBlob = await queryClient.query(hottestNumberQueryOptions(numberToPlay));
+      await playNumber(audioBlob);
+
+      await sdk.player.startResumePlayback("", undefined, [
+        tracksForCountdown.at(numberToPlay - 1)?.track.uri ?? "",
+      ]);
+
+      setPersisted(
+        "iterator",
+        currentIterator === undefined
+          ? tracksForCountdown.length
+          : (previous) => (previous !== undefined ? previous - 1 : undefined),
+      );
+      setPersisted("countdownPending", false);
+
+      const nextIterator = numberToPlay - 1;
+      if (nextIterator > 0) {
+        void queryClient.query(hottestNumberQueryOptions(nextIterator));
+      }
+    } finally {
+      setCountdownDisabled(false);
+      countdownLock = false;
+    }
+  };
+
+  const tracksQuery = createQuery(() =>
+    playlistTracksQueryOptions(props.playlistId, sdk, persisted.tracks !== undefined),
+  );
+  const { togglePlayback } = createSpotifyPlayer(sdk, setPaused, countdownHandler);
+
+  createEffect(() => {
+    const fetchedTracks = tracksQuery.data;
+    if (persisted.tracks === undefined && fetchedTracks !== undefined) {
+      setPersisted("tracks", fetchedTracks);
+    }
+  });
+
+  const value: PlayerContextType = {
+    tracks,
+    iterator,
+    countdownPending,
+    showSpoilers,
+    toggleSpoilers,
+    paused,
+    countdownDisabled,
+    currentIndex,
+    currentTracks,
+    startCountdown: countdownHandler,
+    togglePlayback,
+    resetProgress: () => {
+      setPersisted("iterator", undefined);
+      setPersisted("countdownPending", false);
+    },
+  };
+
+  return <PlayerContext.Provider value={value}>{props.children}</PlayerContext.Provider>;
+};
+
+export const usePlayerContext = () => {
+  const context = useContext(PlayerContext);
   if (!context) {
-    throw new Error("Can't find global context");
+    throw new Error("Can't find player context");
   }
   return context;
 };
