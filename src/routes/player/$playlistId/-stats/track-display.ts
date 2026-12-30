@@ -1,4 +1,4 @@
-import type { ActualPlaylistedTrack } from "~/types/spotify";
+import type { ActualPlaylistedTrack } from "~/spotify/types";
 
 type TrackWithDuration = {
   track: Pick<ActualPlaylistedTrack["track"], "duration_ms">;

@@ -74,7 +74,8 @@ export const PlayerStateProvider: Component<{
   const iterator: Accessor<number | undefined> = () => persisted.iterator;
   const countdownPending: Accessor<boolean> = () => persisted.countdownPending ?? false;
   const countdownComplete: Accessor<boolean> = () => iterator() === 0;
-  let needsInitialTrackCheck = iterator() !== undefined && iterator() > 0;
+  const initialIterator = iterator();
+  let needsInitialTrackCheck = initialIterator !== undefined && initialIterator > 0;
   const delayedIterator = createDelayedSignal(iterator, 30_000);
 
   const currentIndex = createMemo(() => {
@@ -88,9 +89,7 @@ export const PlayerStateProvider: Component<{
     }
 
     const delayedCurrentIterator = currentIterator === undefined ? undefined : delayedIterator();
-    return delayedCurrentIterator !== undefined
-      ? delayedCurrentIterator - 1
-      : tracks()?.length;
+    return delayedCurrentIterator !== undefined ? delayedCurrentIterator - 1 : tracks()?.length;
   });
   const currentTracks = createMemo(() => tracks()?.slice(currentIndex()));
 
@@ -146,8 +145,11 @@ export const PlayerStateProvider: Component<{
   const tracksQuery = createQuery(() =>
     playlistTracksQueryOptions(props.playlistId, sdk, persisted.tracks !== undefined),
   );
-  const { ensureCurrentTrack, pausePlayback, togglePlayback: toggleSpotifyPlayback } =
-    createSpotifyPlayer(sdk, setPaused, setPlaybackReady, countdownHandler);
+  const {
+    ensureCurrentTrack,
+    pausePlayback,
+    togglePlayback: toggleSpotifyPlayback,
+  } = createSpotifyPlayer(sdk, setPaused, setPlaybackReady, countdownHandler);
   const togglePlayback = async () => {
     if (needsInitialTrackCheck) {
       const currentIterator = iterator();
