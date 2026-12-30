@@ -9,7 +9,7 @@ export const ListView = () => {
   const playerView = usePlayerViewContext();
   return (
     <div
-      class="flex flex-col"
+      class="flex w-2/5 flex-col overflow-y-auto"
       classList={{
         "gap-8": playerView.showAlbumArt(),
         "gap-4": !playerView.showAlbumArt(),

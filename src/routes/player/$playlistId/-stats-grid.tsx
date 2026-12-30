@@ -19,7 +19,7 @@ const sortByReleaseDate = (a: ActualPlaylistedTrack, b: ActualPlaylistedTrack) =
 
 export const StatsGrid = () => {
   return (
-    <div class="grid h-fit grid-cols-6 gap-5">
+    <div class="grid min-h-0 flex-1 grid-cols-6 gap-5 overflow-y-auto">
       <UserCountGraph />
       <TopNArtists />
       <ExtremeSong

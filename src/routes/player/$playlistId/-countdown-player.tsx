@@ -32,12 +32,8 @@ const CountdownPlayerContent: Component = () => (
   <div class="flex min-h-0 flex-1 flex-col gap-4 p-4">
     <Toolbar />
     <div class="flex min-h-0 flex-1 gap-2 overflow-hidden">
-      <div class="w-2/5 overflow-y-auto">
-        <ListView />
-      </div>
-      <div class="flex-1 overflow-y-auto">
-        <StatsGrid />
-      </div>
+      <ListView />
+      <StatsGrid />
     </div>
   </div>
 );
