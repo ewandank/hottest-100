@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PlayerRouteRouteImport } from './routes/player/route'
 import { Route as UnsupportedRouteImport } from './routes/unsupported'
 import { Route as PlayerIndexRouteImport } from './routes/player/index'
-import { Route as PlayerPlaylistIdRouteRouteImport } from './routes/player/$playlistId/route'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,23 +34,16 @@ const PlayerIndexRoute = PlayerIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PlayerRouteRoute,
 } as any)
-const PlayerPlaylistIdRouteRoute = PlayerPlaylistIdRouteRouteImport.update({
-  id: '/$playlistId',
-  path: '/$playlistId',
-  getParentRoute: () => PlayerRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/player': typeof PlayerRouteRouteWithChildren
   '/unsupported': typeof UnsupportedRoute
-  '/player/$playlistId': typeof PlayerPlaylistIdRouteRoute
   '/player/': typeof PlayerIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/unsupported': typeof UnsupportedRoute
-  '/player/$playlistId': typeof PlayerPlaylistIdRouteRoute
   '/player': typeof PlayerIndexRoute
 }
 export interface FileRoutesById {
@@ -59,22 +51,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/player': typeof PlayerRouteRouteWithChildren
   '/unsupported': typeof UnsupportedRoute
-  '/player/$playlistId': typeof PlayerPlaylistIdRouteRoute
   '/player/': typeof PlayerIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    '/' | '/player' | '/unsupported' | '/player/$playlistId' | '/player/'
+  fullPaths: '/' | '/player' | '/unsupported' | '/player/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/unsupported' | '/player/$playlistId' | '/player'
-  id:
-    | '__root__'
-    | '/'
-    | '/player'
-    | '/unsupported'
-    | '/player/$playlistId'
-    | '/player/'
+  to: '/' | '/unsupported' | '/player'
+  id: '__root__' | '/' | '/player' | '/unsupported' | '/player/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -113,23 +97,14 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof PlayerIndexRouteImport
       parentRoute: typeof PlayerRouteRoute
     }
-    '/player/$playlistId': {
-      id: '/player/$playlistId'
-      path: '/$playlistId'
-      fullPath: '/player/$playlistId'
-      preLoaderRoute: typeof PlayerPlaylistIdRouteRouteImport
-      parentRoute: typeof PlayerRouteRoute
-    }
   }
 }
 
 interface PlayerRouteRouteChildren {
-  PlayerPlaylistIdRouteRoute: typeof PlayerPlaylistIdRouteRoute
   PlayerIndexRoute: typeof PlayerIndexRoute
 }
 
 const PlayerRouteRouteChildren: PlayerRouteRouteChildren = {
-  PlayerPlaylistIdRouteRoute: PlayerPlaylistIdRouteRoute,
   PlayerIndexRoute: PlayerIndexRoute,
 }
 

@@ -3,6 +3,12 @@ import { createFileRoute, redirect } from "@tanstack/solid-router";
 import { getSpotifyApi } from "~/getSpotifyApi";
 
 export const Route = createFileRoute("/player")({
+  head: () => {
+    window.onSpotifyWebPlaybackSDKReady = () => undefined;
+    return {
+      scripts: [{ src: "https://sdk.scdn.co/spotify-player.js" }],
+    };
+  },
   beforeLoad: async () => {
     if (!isSupportedBrowser()) {
       throw redirect({ to: "/unsupported" });
