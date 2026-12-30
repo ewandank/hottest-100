@@ -1,11 +1,11 @@
 import type { Component } from "solid-js";
 
-import { ExportButton } from "~/routes/player/$playlistId/-toolbar/-export-button";
-import { ListToggle } from "~/routes/player/$playlistId/-toolbar/-list-toggle";
-import { LogoutButton } from "~/routes/player/$playlistId/-toolbar/-logout-button";
-import { PlaybackButton } from "~/routes/player/$playlistId/-toolbar/-playback-button";
-import { ResetProgressButton } from "~/routes/player/$playlistId/-toolbar/-reset-progress-button";
-import { SpoilerButton } from "~/routes/player/$playlistId/-toolbar/-spoiler-button";
+import { ExportButton } from "./-export-button";
+import { ListToggle } from "./-list-toggle";
+import { LogoutButton } from "./-logout-button";
+import { PlaybackButton } from "./-playback-button";
+import { ResetProgressButton } from "./-reset-progress-button";
+import { SpoilerButton } from "./-spoiler-button";
 
 export const Toolbar: Component<{ onExit: () => void }> = (props) => (
   <div class="flex w-full flex-row items-center">

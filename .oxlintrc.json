@@ -24,7 +24,8 @@
     "no-restricted-imports": [
       "error",
       {
-        "patterns": ["./*", "./**", "../*", "../**"]
+        // If you want to go up and down the tree, use path aliases.
+        "patterns": ["../*", "../**"]
       }
     ],
     "unicorn/no-array-reduce": "error",

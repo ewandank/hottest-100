@@ -4,8 +4,9 @@ import AlertTriangleIcon from "lucide-solid/icons/triangle-exclamation-point";
 import { createEffect, createSignal, For, Show } from "solid-js";
 
 import { Select, SelectOption } from "~/components/select";
-import { CountdownPlayer } from "~/routes/player/$playlistId/-countdown-player";
 import { SELECTED_PLAYLIST_ID_STORAGE_KEY } from "~/spotify/selected-playlist-id";
+
+import { CountdownPlayer } from "./-countdown-player";
 
 export const Route = createFileRoute("/player/")({
   loader: async ({ context }) => {

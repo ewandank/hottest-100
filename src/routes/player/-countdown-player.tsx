@@ -3,9 +3,10 @@ import { type Component, Suspense } from "solid-js";
 import { LoadingSpinner } from "~/components/loading-spinner";
 import { PlayerStateProvider } from "~/context/context";
 import { PlayerViewProvider } from "~/context/player-view-context";
-import { StatsGrid } from "~/routes/player/$playlistId/-stats-grid";
-import { Toolbar } from "~/routes/player/$playlistId/-toolbar";
-import { TrackList } from "~/routes/player/$playlistId/-track-list";
+
+import { StatsGrid } from "./-stats-grid";
+import { Toolbar } from "./-toolbar";
+import { TrackList } from "./-track-list";
 
 export const CountdownPlayer: Component<{ playlistId: string; onExit: () => void }> = (props) => {
   return (

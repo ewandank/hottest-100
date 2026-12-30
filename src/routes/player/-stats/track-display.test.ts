@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  formatTrackDuration,
-  formatTrackReleaseDate,
-} from "~/routes/player/$playlistId/-stats/track-display";
+import { formatTrackDuration, formatTrackReleaseDate } from "./track-display";
 
 describe("formatTrackDuration", () => {
   const cases = [
