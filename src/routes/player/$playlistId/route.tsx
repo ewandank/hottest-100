@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
 
-import { CountdownPlayer } from "./-countdown-player";
+import { CountdownPlayer } from "~/routes/player/$playlistId/-countdown-player";
 
 export const Route = createFileRoute("/player/$playlistId")({
   head: () => ({

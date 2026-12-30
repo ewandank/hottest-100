@@ -5,6 +5,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  Show,
   useContext,
   type Accessor,
   type Component,
@@ -12,13 +13,14 @@ import {
 } from "solid-js";
 import { createStore } from "solid-js/store";
 
-import { createSpotifyPlayer } from "~/context/createSpotifyPlayer";
+import { LoadingSpinner } from "~/components/loading-spinner";
 import { hottestNumberQueryOptions } from "~/query/hottest-number";
 import { playlistTracksQueryOptions } from "~/query/playlist-tracks";
 import { queryClient } from "~/queryClient";
 import { createSpotifyApi } from "~/routes/player/-create-spotify";
 import { createDelayedSignal } from "~/signals/createDelayedSignal";
-import type { ActualPlaylistedTrack } from "~/types/spotify";
+import { createSpotifyPlayer } from "~/spotify/create-spotify-player";
+import type { ActualPlaylistedTrack } from "~/spotify/types";
 import { playNumber } from "~/utils";
 
 type PersistedPlayerState = {
@@ -32,6 +34,7 @@ type PlayerContextType = {
   tracks: Accessor<ActualPlaylistedTrack[] | undefined>;
   iterator: Accessor<number | undefined>;
   countdownPending: Accessor<boolean>;
+  countdownComplete: Accessor<boolean>;
   showSpoilers: Accessor<boolean>;
   toggleSpoilers: () => void;
   paused: Accessor<boolean>;
@@ -39,8 +42,9 @@ type PlayerContextType = {
   currentIndex: Accessor<number | undefined>;
   currentTracks: Accessor<ActualPlaylistedTrack[] | undefined>;
   startCountdown: () => Promise<void>;
+  pausePlayback: () => Promise<void>;
   togglePlayback: () => Promise<void>;
-  resetProgress: () => void;
+  resetProgress: () => Promise<void>;
 };
 
 const PlayerContext = createContext<PlayerContextType>();
@@ -64,10 +68,14 @@ export const PlayerStateProvider: Component<{
   const [showSpoilers, setShowSpoilers] = createSignal(false);
   const toggleSpoilers = () => setShowSpoilers((value) => !value);
   const [paused, setPaused] = createSignal(true);
+  const [playbackReady, setPlaybackReady] = createSignal(false);
   const [countdownDisabled, setCountdownDisabled] = createSignal(false);
   const tracks: Accessor<ActualPlaylistedTrack[] | undefined> = () => persisted.tracks;
   const iterator: Accessor<number | undefined> = () => persisted.iterator;
   const countdownPending: Accessor<boolean> = () => persisted.countdownPending ?? false;
+  const countdownComplete: Accessor<boolean> = () => iterator() === 0;
+  const initialIterator = iterator();
+  let needsInitialTrackCheck = initialIterator !== undefined && initialIterator > 0;
   const delayedIterator = createDelayedSignal(iterator, 30_000);
 
   const currentIndex = createMemo(() => {
@@ -75,8 +83,13 @@ export const PlayerStateProvider: Component<{
       return 0;
     }
 
-    const currentIterator = delayedIterator();
-    return currentIterator !== undefined ? currentIterator - 1 : tracks()?.length;
+    const currentIterator = iterator();
+    if (currentIterator === 0) {
+      return 0;
+    }
+
+    const delayedCurrentIterator = currentIterator === undefined ? undefined : delayedIterator();
+    return delayedCurrentIterator !== undefined ? delayedCurrentIterator - 1 : tracks()?.length;
   });
   const currentTracks = createMemo(() => tracks()?.slice(currentIndex()));
 
@@ -85,11 +98,15 @@ export const PlayerStateProvider: Component<{
   const countdownHandler = async () => {
     const tracksForCountdown = tracks();
     const currentIterator = iterator();
-    if (
-      countdownLock ||
-      tracksForCountdown === undefined ||
-      (currentIterator !== undefined && currentIterator <= 0)
-    ) {
+    if (countdownLock || tracksForCountdown === undefined) {
+      return;
+    }
+
+    if (currentIterator !== undefined && currentIterator <= 1) {
+      if (currentIterator === 1) {
+        setPersisted("iterator", 0);
+      }
+      setPersisted("countdownPending", false);
       return;
     }
 
@@ -105,6 +122,7 @@ export const PlayerStateProvider: Component<{
       await sdk.player.startResumePlayback("", undefined, [
         tracksForCountdown.at(numberToPlay - 1)?.track.uri ?? "",
       ]);
+      needsInitialTrackCheck = false;
 
       setPersisted(
         "iterator",
@@ -127,7 +145,29 @@ export const PlayerStateProvider: Component<{
   const tracksQuery = createQuery(() =>
     playlistTracksQueryOptions(props.playlistId, sdk, persisted.tracks !== undefined),
   );
-  const { togglePlayback } = createSpotifyPlayer(sdk, setPaused, countdownHandler);
+  const {
+    ensureCurrentTrack,
+    pausePlayback,
+    togglePlayback: toggleSpotifyPlayback,
+  } = createSpotifyPlayer(sdk, setPaused, setPlaybackReady, countdownHandler);
+  const togglePlayback = async () => {
+    if (needsInitialTrackCheck) {
+      const currentIterator = iterator();
+      const expectedTrack =
+        currentIterator === undefined ? undefined : tracks()?.at(currentIterator - 1);
+      if (expectedTrack) {
+        const alreadyPlayingTrack = await ensureCurrentTrack(expectedTrack.track.uri);
+        needsInitialTrackCheck = false;
+        if (!alreadyPlayingTrack) {
+          return;
+        }
+      } else {
+        needsInitialTrackCheck = false;
+      }
+    }
+
+    await toggleSpotifyPlayback();
+  };
 
   createEffect(() => {
     const fetchedTracks = tracksQuery.data;
@@ -140,6 +180,7 @@ export const PlayerStateProvider: Component<{
     tracks,
     iterator,
     countdownPending,
+    countdownComplete,
     showSpoilers,
     toggleSpoilers,
     paused,
@@ -147,14 +188,28 @@ export const PlayerStateProvider: Component<{
     currentIndex,
     currentTracks,
     startCountdown: countdownHandler,
+    pausePlayback,
     togglePlayback,
-    resetProgress: () => {
+    resetProgress: async () => {
+      await pausePlayback();
+      const { data: refreshedTracks } = await tracksQuery.refetch({ throwOnError: true });
+      if (refreshedTracks === undefined) {
+        throw new Error("Playlist tracks were not available after refetching.");
+      }
+      setPersisted("tracks", refreshedTracks);
       setPersisted("iterator", undefined);
       setPersisted("countdownPending", false);
+      needsInitialTrackCheck = false;
     },
   };
 
-  return <PlayerContext.Provider value={value}>{props.children}</PlayerContext.Provider>;
+  return (
+    <PlayerContext.Provider value={value}>
+      <Show when={playbackReady()} fallback={<LoadingSpinner />}>
+        {props.children}
+      </Show>
+    </PlayerContext.Provider>
+  );
 };
 
 export const usePlayerContext = () => {

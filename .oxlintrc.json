@@ -21,6 +21,12 @@
     // this seems bad for css imports.
     "no-unassigned-import": "off",
     "typescript/no-deprecated": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": ["./*", "./**", "../*", "../**"]
+      }
+    ],
     "unicorn/no-array-reduce": "error",
     "unicorn/no-array-for-each": "error",
     "curly": "error"

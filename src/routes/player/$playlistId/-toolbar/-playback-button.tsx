@@ -1,5 +1,6 @@
 import Pause from "lucide-solid/icons/pause";
 import Play from "lucide-solid/icons/play";
+import PlayOff from "lucide-solid/icons/play-off";
 import { Show } from "solid-js";
 
 import { usePlayerContext } from "~/context/context";
@@ -9,7 +10,7 @@ export const PlaybackButton = () => {
 
   return (
     <button
-      disabled={playerState.countdownDisabled()}
+      disabled={playerState.countdownDisabled() || playerState.countdownComplete()}
       onClick={() => {
         if (playerState.countdownPending() || playerState.iterator() === undefined) {
           void playerState.startCountdown();
@@ -18,11 +19,15 @@ export const PlaybackButton = () => {
         }
       }}
     >
-      <Show when={playerState.paused()}>
-        <Play class="text-gray-600" />
-      </Show>
-      <Show when={!playerState.paused()}>
-        <Pause class="text-gray-600" />
+      <Show
+        when={playerState.countdownComplete()}
+        fallback={
+          <Show when={playerState.paused()} fallback={<Pause class="text-gray-600" />}>
+            <Play class="text-gray-600" />
+          </Show>
+        }
+      >
+        <PlayOff class="text-gray-600" />
       </Show>
     </button>
   );

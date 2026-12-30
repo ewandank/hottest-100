@@ -1,15 +1,14 @@
+import { BackToBack } from "~/routes/player/$playlistId/-stats/back-to-back";
+import { ExtremeSong } from "~/routes/player/$playlistId/-stats/extreme-song";
+import { PercentageExplicit } from "~/routes/player/$playlistId/-stats/percentage-explicit";
+import { SongsByYear } from "~/routes/player/$playlistId/-stats/songs-by-year";
+import { TopNArtists } from "~/routes/player/$playlistId/-stats/top-n-artists";
 import {
   formatTrackDuration,
   formatTrackReleaseDate,
 } from "~/routes/player/$playlistId/-stats/track-display";
-import type { ActualPlaylistedTrack } from "~/types/spotify";
-
-import { BackToBack } from "./-stats/back-to-back";
-import { ExtremeSong } from "./-stats/extreme-song";
-import { PercentageExplicit } from "./-stats/percentage-explicit";
-import { SongsByYear } from "./-stats/songs-by-year";
-import { TopNArtists } from "./-stats/top-n-artists";
-import { UserCountGraph } from "./-stats/user-count-graph";
+import { UserCountGraph } from "~/routes/player/$playlistId/-stats/user-count-graph";
+import type { ActualPlaylistedTrack } from "~/spotify/types";
 
 const sortByDuration = (a: ActualPlaylistedTrack, b: ActualPlaylistedTrack) =>
   a.track.duration_ms - b.track.duration_ms;
