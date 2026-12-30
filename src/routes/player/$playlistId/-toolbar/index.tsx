@@ -1,20 +1,16 @@
 import type { Component } from "solid-js";
 
-import { CompactListViewButton } from "./-compact-list-view-button";
-import { ExportButton } from "./-export-button";
-import { ListViewButton } from "./-list-view-button";
-import { LogoutButton } from "./-logout-button";
-import { PlaybackButton } from "./-playback-button";
-import { ResetProgressButton } from "./-reset-progress-button";
-import { SpoilerButton } from "./-spoiler-button";
+import { ListToggle } from "~/routes/player/$playlistId/-toolbar/-list-toggle";
+import { ExportButton } from "~/routes/player/$playlistId/-toolbar/-export-button";
+import { LogoutButton } from "~/routes/player/$playlistId/-toolbar/-logout-button";
+import { PlaybackButton } from "~/routes/player/$playlistId/-toolbar/-playback-button";
+import { ResetProgressButton } from "~/routes/player/$playlistId/-toolbar/-reset-progress-button";
+import { SpoilerButton } from "~/routes/player/$playlistId/-toolbar/-spoiler-button";
 
 export const Toolbar: Component = () => (
   <div class="flex w-full flex-row items-center">
     <div class="flex justify-start">
-      <div class="flex flex-row divide-gray-600 overflow-hidden rounded-md border border-gray-600 bg-white">
-        <ListViewButton />
-        <CompactListViewButton />
-      </div>
+      <ListToggle />
     </div>
     <div class="flex flex-1 justify-center">
       <PlaybackButton />
