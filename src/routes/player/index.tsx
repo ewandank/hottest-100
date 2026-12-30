@@ -19,7 +19,7 @@ function PlaylistSelector() {
   return (
     <div class="flex flex-1 flex-col items-center justify-center">
       <div class="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4">
-        <div class="flex gap-2 rounded-lg bg-warning p-3 text-warning-foreground">
+        <div class="flex gap-2 rounded-lg bg-amber-100 p-3 text-amber-700">
           {/* I can't really make this actually check since you need to be playing to see the queue. */}
           <AlertTriangleIcon /> Please check that your queue is empty on another device before
           starting.
