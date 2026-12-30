@@ -22,12 +22,12 @@ export const PlaybackButton = () => {
       <Show
         when={playerState.countdownComplete()}
         fallback={
-          <Show when={playerState.paused()} fallback={<Pause class="text-gray-600" />}>
-            <Play class="text-gray-600" />
+          <Show when={playerState.paused()} fallback={<Pause class="text-foreground" />}>
+            <Play class="text-foreground" />
           </Show>
         }
       >
-        <PlayOff class="text-gray-600" />
+        <PlayOff class="text-foreground" />
       </Show>
     </button>
   );

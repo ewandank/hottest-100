@@ -1,14 +1,18 @@
-import { createSignal, createEffect } from "solid-js";
+import { createEffect, createSignal, onCleanup } from "solid-js";
 import type { Accessor } from "solid-js";
-
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const createDelayedSignal = <T>(source: () => T, ms: number): Accessor<T> => {
   const [delayed, setDelayed] = createSignal(source());
 
   createEffect(() => {
     const value = source();
-    void delay(ms).then(() => setDelayed(() => value));
+    if (value === undefined) {
+      setDelayed(() => value);
+      return;
+    }
+
+    const timeout = setTimeout(() => setDelayed(() => value), ms);
+    onCleanup(() => clearTimeout(timeout));
   });
 
   return delayed;

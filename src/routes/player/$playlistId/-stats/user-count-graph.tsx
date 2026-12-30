@@ -124,7 +124,7 @@ const CountBarChart: Component = () => {
           anchor: "middle",
           fontSize: 12,
           fontWeight: 600,
-          fill: "white",
+          fill: "var(--accent-foreground)",
         }),
       ],
       scales: {

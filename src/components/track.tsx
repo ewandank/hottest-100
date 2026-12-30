@@ -27,7 +27,7 @@ export const TrackView: Component<{
           <p class="wrap-break-word whitespace-normal">
             {props.track.track.artists.map((artist) => artist.name).join(",")}
           </p>
-          <p class="wrap-break-word whitespace-normal text-gray-500">
+          <p class="wrap-break-word whitespace-normal text-muted-foreground">
             {userNames.map((userName) => userName.data).join(", ")}
           </p>
         </div>

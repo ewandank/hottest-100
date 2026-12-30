@@ -12,7 +12,7 @@ function IndexComponent() {
         to={"/player"}
         // preloading here causes the spotify auth to fire lol.
         preload={false}
-        class="rounded-2xl bg-gray-400 px-20 py-10 text-2xl shadow"
+        class="rounded-2xl bg-accent px-20 py-10 text-2xl text-accent-foreground shadow"
       >
         Go to player
       </Link>

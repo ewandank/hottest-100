@@ -42,7 +42,7 @@ function PlaylistSelector() {
           params={{ playlistId: selectedId() }}
           disabled={!selectedId()}
           // classList doesn't work here for some reason...
-          class={`flex h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-center text-lg text-white ${selectedId() ? "bg-gray-400" : "cursor-disabled bg-gray-200"}`}
+          class={`flex h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-center text-lg ${selectedId() ? "bg-accent text-accent-foreground" : "cursor-disabled bg-muted text-muted-foreground"}`}
         >
           Start the countdown
         </Link>

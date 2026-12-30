@@ -10,6 +10,18 @@ export const createSpotifyPlayer = (
 ) => {
   let spotifyPlayer: Spotify.Player | undefined;
 
+  const handlePlayerStateChange = async (state: Spotify.PlaybackState | null) => {
+    setPaused(state?.paused ?? false);
+    const ended =
+      state?.paused &&
+      state.track_window.previous_tracks.some(
+        (track) => track.uid === state.track_window.current_track.uid,
+      );
+    if (ended) {
+      await onTrackEnded();
+    }
+  };
+
   const initializePlayer = () => {
     const internalPlayer = new window.Spotify.Player({
       name: "Hottest 100 Player",
@@ -33,21 +45,12 @@ export const createSpotifyPlayer = (
         }
       }
       setReady(true);
+      await handlePlayerStateChange(await internalPlayer.getCurrentState());
     });
     internalPlayer.addListener("not_ready", () => {
       setReady(false);
     });
-    internalPlayer.addListener("player_state_changed", async (state) => {
-      setPaused(state?.paused ?? false);
-      const ended =
-        state.paused &&
-        state.track_window.previous_tracks.some(
-          (track) => track.uid === state.track_window.current_track.uid,
-        );
-      if (ended) {
-        await onTrackEnded();
-      }
-    });
+    internalPlayer.addListener("player_state_changed", handlePlayerStateChange);
   };
 
   onMount(() => {
