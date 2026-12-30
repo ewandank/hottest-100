@@ -1,6 +1,5 @@
 import {
   createContext,
-  createMemo,
   createSignal,
   useContext,
   type Accessor,
@@ -9,22 +8,18 @@ import {
   type Setter,
 } from "solid-js";
 
-type PlayerView = "list" | "compact-list";
-
 type PlayerViewContextType = {
-  view: () => PlayerView;
-  setView: Setter<PlayerView>;
-  showAlbumArt: Accessor<boolean>;
+  compact: Accessor<boolean>;
+  setCompact: Setter<boolean>;
 };
 
 const PlayerViewContext = createContext<PlayerViewContextType>();
 
 export const PlayerViewProvider: Component<ParentProps> = (props) => {
-  const [view, setView] = createSignal<PlayerView>("list");
-  const showAlbumArt = createMemo(() => view() === "list");
+  const [compact, setCompact] = createSignal(false);
 
   return (
-    <PlayerViewContext.Provider value={{ view, setView, showAlbumArt }}>
+    <PlayerViewContext.Provider value={{ compact, setCompact }}>
       {props.children}
     </PlayerViewContext.Provider>
   );

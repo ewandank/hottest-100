@@ -5,12 +5,12 @@ import { usePlayerViewContext } from "~/context/player-view-context";
 
 const ListViewButton = () => {
   const playerView = usePlayerViewContext();
-  const selected = () => playerView.view() === "list";
+  const selected = () => !playerView.compact();
 
   return (
     <button
       class={`px-4 py-2 first:rounded-l-md focus:outline-none ${selected() ? "bg-slate-600" : "bg-white"}`}
-      onClick={() => playerView.setView("list")}
+      onClick={() => playerView.setCompact(false)}
     >
       <List class={selected() ? "text-white" : "text-gray-600"} />
     </button>
@@ -19,12 +19,12 @@ const ListViewButton = () => {
 
 const CompactListViewButton = () => {
   const playerView = usePlayerViewContext();
-  const selected = () => playerView.view() === "compact-list";
+  const selected = () => playerView.compact();
 
   return (
     <button
       class={`px-4 py-2 focus:outline-none ${selected() ? "bg-slate-600" : "bg-white"}`}
-      onClick={() => playerView.setView("compact-list")}
+      onClick={() => playerView.setCompact(true)}
     >
       <GalleryVertical class={selected() ? "text-white" : "text-gray-600"} />
     </button>
