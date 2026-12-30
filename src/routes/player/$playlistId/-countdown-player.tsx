@@ -6,7 +6,7 @@ import { PlayerStateProvider } from "~/context/context";
 import { PlayerViewProvider } from "~/context/player-view-context";
 
 import { ListView } from "./-list-view";
-import { StatsView } from "./-stats-grid";
+import { StatsGrid } from "./-stats-grid";
 import { Toolbar } from "./-toolbar";
 
 const route = getRouteApi("/player/$playlistId");
@@ -36,7 +36,7 @@ const CountdownPlayerContent: Component = () => (
         <ListView />
       </div>
       <div class="flex-1 overflow-y-auto">
-        <StatsView />
+        <StatsGrid />
       </div>
     </div>
   </div>

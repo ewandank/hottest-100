@@ -1,7 +1,7 @@
 import type { Component } from "solid-js";
 
-import { ListToggle } from "~/routes/player/$playlistId/-toolbar/-list-toggle";
 import { ExportButton } from "~/routes/player/$playlistId/-toolbar/-export-button";
+import { ListToggle } from "~/routes/player/$playlistId/-toolbar/-list-toggle";
 import { LogoutButton } from "~/routes/player/$playlistId/-toolbar/-logout-button";
 import { PlaybackButton } from "~/routes/player/$playlistId/-toolbar/-playback-button";
 import { ResetProgressButton } from "~/routes/player/$playlistId/-toolbar/-reset-progress-button";
