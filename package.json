@@ -15,7 +15,7 @@
     "test": "vitest"
   },
   "dependencies": {
-    "@solid-primitives/storage": "^4.4.3",
+    "@solid-primitives/storage": "^5.0.0",
     "@spotify/web-api-ts-sdk": "^1.2.0",
     "@tanstack/charts": "1.6.1",
     "@tanstack/solid-query": "^5.109.0",
